@@ -317,20 +317,6 @@ export default function Navigation({
 
           {/* Right Action CTA & Mobile Trigger */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Theme-Matched Official WhatsApp Quick Action */}
-            <a
-              href={studioInfo.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chat on WhatsApp"
-              title="Chat on WhatsApp"
-              onMouseEnter={() => setCursorState({ variant: 'hover', text: 'WHATSAPP' })}
-              onMouseLeave={() => setCursorState({ variant: 'default' })}
-              className="hidden sm:flex w-9 h-9 rounded-full bg-[#2C3D6C]/5 border border-[#E2E6EE] text-[#2C3D6C] hover:bg-[#E31E24] hover:border-[#E31E24] hover:text-white items-center justify-center transition-all duration-200 shrink-0"
-            >
-              <WhatsAppIcon className="w-4 h-4" />
-            </a>
-
             {/* Primary Get a Quote CTA Button */}
             <Link
               to={PRIMARY_CTA.href}

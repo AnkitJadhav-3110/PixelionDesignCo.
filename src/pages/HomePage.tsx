@@ -245,7 +245,7 @@ export default function HomePage({ setCursorState, onOpenContact }: HomePageProp
             </div>
           </div>
         }
-        supportingLogosTitle="TRUSTED BY 50+ BRANDS WORLDWIDE"
+        supportingLogosTitle="TRUSTED BY 50+ BRANDS NATIONWIDE"
         supportingLogos={trustedBrands}
         onHoverCursor={(text) => setCursorState({ variant: 'hover', text })}
         onLeaveCursor={() => setCursorState({ variant: 'default' })}
@@ -455,7 +455,7 @@ export default function HomePage({ setCursorState, onOpenContact }: HomePageProp
             {[
               { num: '250+', label: 'Projects Completed', icon: Briefcase },
               { num: '120+', label: 'Happy Clients', icon: Users },
-              { num: '5+', label: 'Years Experience', icon: Award },
+              { num: '3+', label: 'Years Experience', icon: Award },
               { num: '20+', label: 'Industries Served', icon: Layers },
               { num: '100%', label: 'Client Satisfaction', icon: Smile },
               { num: '50+', label: 'Design Specialists', icon: Rocket },

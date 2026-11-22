@@ -563,7 +563,7 @@ export default function WorkPage({ setCursorState, onOpenContact }: WorkPageProp
             {[
               { num: '250+', label: 'Projects Completed', icon: Briefcase },
               { num: '120+', label: 'Happy Clients', icon: Users },
-              { num: '5+', label: 'Years Experience', icon: Award },
+              { num: '3+', label: 'Years Experience', icon: Award },
               { num: '20+', label: 'Industries Served', icon: Layers },
             ].map((stat) => {
               const Icon = stat.icon;
