@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -26,10 +27,90 @@ import LazyImage from '../components/LazyImage';
 import PageHero from '../components/PageHero';
 import PreFooterBanner from '../components/PreFooterBanner';
 import WhatsAppIcon from '../components/WhatsAppIcon';
+import ankitPortrait from '../assets/images/ankit_jadhav_portrait_1796705648734.jpg';
+import harshilPortrait from '../assets/images/harshil_amin_portrait_1796705645702.jpg';
+import mayankPortrait from '../assets/images/mayank_joshi_portrait_1796705646150.jpg';
 
 interface AboutPageProps {
   setCursorState: (state: CursorState) => void;
   onOpenContact: () => void;
+}
+
+interface Collaborator {
+  name: string;
+  role: string;
+  bio: string;
+  specialties: string[];
+  image: string;
+  workLink: string;
+  workLabel: string;
+}
+
+const studioCollaborators: Collaborator[] = [
+  {
+    name: 'Pranshu Patel',
+    role: 'UI/UX Designer',
+    bio: 'Crafts intuitive user flows, wireframes, and scalable interface systems for digital products.',
+    specialties: ['Wireframing', 'Prototyping', 'Design Systems'],
+    image: '/assets/team/pranshu-patel.jpg',
+    workLink: '/work?category=UI%2FUX%20Design',
+    workLabel: 'UI/UX Work',
+  },
+  {
+    name: 'Ankit Jadhav',
+    role: 'Developer',
+    bio: 'Translates brand designs and prototypes into responsive, fast-loading web applications.',
+    specialties: ['Frontend Architecture', 'Responsive UI', 'Optimization'],
+    image: ankitPortrait,
+    workLink: '/work?category=Web%20Design',
+    workLabel: 'Web Projects',
+  },
+  {
+    name: 'Harshil Amin',
+    role: 'Social Media Designer',
+    bio: 'Designs campaign visuals, festive brand creatives, and engaging social graphics.',
+    specialties: ['Campaign Creatives', 'Ad Layouts', 'Brand Storytelling'],
+    image: harshilPortrait,
+    workLink: '/work?category=Social%20Media',
+    workLabel: 'Social Work',
+  },
+  {
+    name: 'Mayank Joshi',
+    role: 'Web Designer',
+    bio: 'Creates modern business websites, landing layouts, and cohesive digital touchpoints.',
+    specialties: ['Landing Pages', 'Visual Hierarchy', 'Web Layouts'],
+    image: mayankPortrait,
+    workLink: '/work?category=Web%20Design',
+    workLabel: 'Web Designs',
+  },
+];
+
+function CollaboratorPortrait({ src, alt, name }: { src: string; alt: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  const initials = name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2);
+
+  return (
+    <div className="w-28 sm:w-32 aspect-[4/5] rounded-xl overflow-hidden border border-[#E2E6EE] shadow-xs bg-[#F3F5F9] shrink-0 flex items-center justify-center">
+      {failed ? (
+        <span className="font-display font-black text-xl text-[#2C3D6C]" aria-label={alt}>
+          {initials}
+        </span>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="w-full h-full object-cover object-top"
+        />
+      )}
+    </div>
+  );
 }
 
 export default function AboutPage({ setCursorState, onOpenContact }: AboutPageProps) {
@@ -356,6 +437,75 @@ export default function AboutPage({ setCursorState, onOpenContact }: AboutPagePr
                   </span>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* 4B. "OUR COLLABORATORS" — Compact Horizontal Profiles Matching Meet The Founder */}
+          <div className="max-w-[1040px] mx-auto mt-12 sm:mt-14 pt-10 sm:pt-12 border-t border-[#E2E6EE]/80">
+            <span className="font-mono text-xs font-bold text-[#E31E24] tracking-widest uppercase block mb-4 text-center md:text-left">
+              OUR COLLABORATORS
+            </span>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+              {studioCollaborators.map((member) => (
+                <article
+                  key={member.name}
+                  className="bg-white border border-[#E2E6EE] rounded-2xl shadow-xs overflow-hidden flex flex-col justify-between hover:border-[#E31E24]/50 transition-colors"
+                >
+                  <div className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-center sm:items-start text-center sm:text-left">
+                    {/* Left Column — Compact Rectangular Portrait */}
+                    <CollaboratorPortrait
+                      src={member.image}
+                      alt={`${member.name} — ${member.role} at Pixelion Design Co.`}
+                      name={member.name}
+                    />
+
+                    {/* Right Column — Collaborator Information */}
+                    <div className="flex-1 min-w-0 space-y-2.5">
+                      <div>
+                        <h4 className="font-display font-extrabold text-lg sm:text-xl text-[#2C3D6C] tracking-tight">
+                          {member.name}
+                        </h4>
+                        <p className="font-mono text-[11px] font-bold text-[#E31E24] uppercase tracking-wider mt-0.5">
+                          {member.role}
+                        </p>
+                      </div>
+
+                      <p className="font-sans-body text-xs text-[#46516A] leading-relaxed">
+                        {member.bio}
+                      </p>
+
+                      <div className="pt-1 text-[11px] font-sans-body font-semibold text-[#2C3D6C]/85 flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1">
+                        {member.specialties.map((spec, idx) => (
+                          <span key={spec} className="inline-flex items-center gap-2">
+                            {idx > 0 && (
+                              <span aria-hidden="true" className="text-[#E31E24]/70">
+                                ·
+                              </span>
+                            )}
+                            <span>{spec}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Subtle Bottom Collaborator Strip */}
+                  <div className="border-t border-[#E2E6EE] bg-[#F7F9FC]/70 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+                    <span className="font-mono text-[10px] font-bold text-[#46516A] uppercase tracking-wider truncate">
+                      {studioInfo.brandName}
+                    </span>
+
+                    <Link
+                      to={member.workLink}
+                      className="inline-flex items-center gap-1.5 font-sans-body text-xs font-bold text-[#2C3D6C] hover:text-[#E31E24] transition-colors shrink-0 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#E31E24] rounded-md px-1"
+                    >
+                      <span>{member.workLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                    </Link>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </div>
