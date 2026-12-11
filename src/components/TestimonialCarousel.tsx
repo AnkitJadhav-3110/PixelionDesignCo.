@@ -1,5 +1,6 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, Play, X, Volume2, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { Testimonial, verifiedTestimonials } from '../data/testimonials';
 
 interface TestimonialCarouselProps {
@@ -11,37 +12,52 @@ interface TestimonialCarouselProps {
   hideIfEmpty?: boolean;
 }
 
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'P';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function ClientAvatar({ avatar, clientName }: { avatar?: string; clientName: string }) {
+  const [failed, setFailed] = useState(false);
+  const initials = getInitials(clientName);
+
+  return (
+    <div className="w-11 h-11 rounded-full md:rounded-xl bg-[#EEF4F9] border border-[#DDE8F2] text-[#2C3D6C] flex items-center justify-center font-display font-bold text-xs tracking-wide shrink-0 overflow-hidden select-none">
+      {avatar && !failed ? (
+        <img
+          src={avatar}
+          alt={clientName}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="w-full h-full object-cover object-top"
+        />
+      ) : (
+        <span aria-hidden="true">{initials}</span>
+      )}
+    </div>
+  );
+}
+
 export default function TestimonialCarousel({
   testimonials = verifiedTestimonials,
-  eyebrow = 'CLIENTS LOVE US',
-  title = 'Testimonials',
+  eyebrow = 'TESTIMONIALS',
+  title = 'What They Say',
   subtitle = 'Real feedback from founders and organizations who collaborated with Pixelion Design Co.',
-  onOpenContact,
   hideIfEmpty = false,
 }: TestimonialCarouselProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // Responsive state
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
-    typeof window !== 'undefined' ? window.innerWidth : 1200
+    typeof window !== 'undefined' ? window.innerWidth : 1280
   );
-
-  // Carousel sliding state
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [slideOffset, setSlideOffset] = useState(0); // px offset during active transition
-  const [isAnimating, setIsAnimating] = useState(false);
-  const [transitionEnabled, setTransitionEnabled] = useState(true);
-
-  // Drag / touch interaction state
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragStartX, setDragStartX] = useState(0);
-  const [dragDeltaX, setDragDeltaX] = useState(0);
-
-  // Video modal state
-  const [activeVideo, setActiveVideo] = useState<Testimonial | null>(null);
-
-  // Accessibility
+  const [direction, setDirection] = useState<1 | -1>(1);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  // Touch swipe state (mobile & touch devices)
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [dragDeltaX, setDragDeltaX] = useState(0);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,16 +67,8 @@ export default function TestimonialCarousel({
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  // Update viewport width on resize
   useEffect(() => {
-    const handleResize = () => {
-      if (containerRef.current) {
-        setViewportWidth(containerRef.current.clientWidth);
-      } else {
-        setViewportWidth(window.innerWidth);
-      }
-    };
-
+    const handleResize = () => setViewportWidth(window.innerWidth);
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -68,74 +76,36 @@ export default function TestimonialCarousel({
 
   const total = testimonials?.length || 0;
 
-  // Determine responsive parameters
-  // Desktop: >= 1200px (3 prominent cards + adjacent previews)
-  // Tablet: 768px - 1199px (2 prominent cards + preview)
-  // Mobile: < 768px (1 prominent card)
-  const { visibleCount, cardWidth, gap } = useMemo(() => {
-    if (viewportWidth >= 1200) {
-      return { visibleCount: 3, cardWidth: 360, gap: 28 };
-    } else if (viewportWidth >= 768) {
-      return { visibleCount: 2, cardWidth: 340, gap: 24 };
-    } else {
-      // Mobile: 1 card fitting screen comfortably without overflow
-      const mobileCardWidth = Math.min(Math.max(viewportWidth - 48, 280), 360);
-      return { visibleCount: 1, cardWidth: mobileCardWidth, gap: 16 };
-    }
-  }, [viewportWidth]);
+  // Responsive card count matching reference architecture:
+  // Mobile (<768px): 1 card
+  // Tablet (768px-1023px): 2 cards
+  // Small Laptop (1024px-1279px): 3 cards
+  // Desktop (>=1280px): 4 staggered cards
+  const visibleCount = useMemo(() => {
+    if (viewportWidth >= 1280) return Math.min(4, total || 4);
+    if (viewportWidth >= 1024) return Math.min(3, total || 3);
+    if (viewportWidth >= 768) return Math.min(2, total || 2);
+    return 1;
+  }, [viewportWidth, total]);
 
-  const stepDistance = cardWidth + gap;
-
-  // Compute center offset to ensure visible cards are centered within viewportWidth
-  const centerOffset = useMemo(() => {
-    const activeClusterWidth = visibleCount * cardWidth + (visibleCount - 1) * gap;
-    return Math.max(16, (viewportWidth - activeClusterWidth) / 2);
-  }, [viewportWidth, visibleCount, cardWidth, gap]);
-
-  // Navigate next with smooth transition and wrap
   const handleNext = useCallback(() => {
-    if (isAnimating || total <= 1) return;
-    setIsAnimating(true);
-    setTransitionEnabled(true);
-    setSlideOffset(-stepDistance);
+    if (total <= 1) return;
+    setDirection(1);
+    setCurrentIndex((prev) => (prev + 1) % total);
+  }, [total]);
 
-    const duration = prefersReducedMotion ? 50 : 450;
-    setTimeout(() => {
-      setTransitionEnabled(false);
-      setCurrentIndex((prev) => (prev + 1) % total);
-      setSlideOffset(0);
-      // Re-enable transitions after instant index jump
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setTransitionEnabled(true);
-          setIsAnimating(false);
-        });
-      });
-    }, duration);
-  }, [isAnimating, total, stepDistance, prefersReducedMotion]);
-
-  // Navigate prev with smooth transition and wrap
   const handlePrev = useCallback(() => {
-    if (isAnimating || total <= 1) return;
-    setIsAnimating(true);
-    setTransitionEnabled(true);
-    setSlideOffset(stepDistance);
+    if (total <= 1) return;
+    setDirection(-1);
+    setCurrentIndex((prev) => (prev - 1 + total) % total);
+  }, [total]);
 
-    const duration = prefersReducedMotion ? 50 : 450;
-    setTimeout(() => {
-      setTransitionEnabled(false);
-      setCurrentIndex((prev) => (prev - 1 + total) % total);
-      setSlideOffset(0);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setTransitionEnabled(true);
-          setIsAnimating(false);
-        });
-      });
-    }, duration);
-  }, [isAnimating, total, stepDistance, prefersReducedMotion]);
+  const handleSelectDot = (idx: number) => {
+    if (idx === currentIndex || total <= 1) return;
+    setDirection(idx > currentIndex ? 1 : -1);
+    setCurrentIndex(idx);
+  };
 
-  // Keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -146,435 +116,386 @@ export default function TestimonialCarousel({
     }
   };
 
-  // Drag / touch gesture handlers
+  // Touch gesture handlers
   const handleTouchStart = (e: React.TouchEvent) => {
-    if (isAnimating || total <= 1) return;
-    setIsDragging(true);
-    setDragStartX(e.touches[0].clientX);
+    if (total <= 1) return;
+    setTouchStartX(e.touches[0].clientX);
     setDragDeltaX(0);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging) return;
-    const currentX = e.touches[0].clientX;
-    const delta = currentX - dragStartX;
-    setDragDeltaX(delta);
+    if (touchStartX === null) return;
+    const delta = e.touches[0].clientX - touchStartX;
+    // Clamp drag feedback so card stays cleanly inside mobile viewport
+    setDragDeltaX(Math.max(-90, Math.min(90, delta)));
   };
 
   const handleTouchEnd = () => {
-    if (!isDragging) return;
-    setIsDragging(false);
-    if (dragDeltaX < -50) {
+    if (touchStartX === null) return;
+    if (dragDeltaX < -45) {
       handleNext();
-    } else if (dragDeltaX > 50) {
+    } else if (dragDeltaX > 45) {
       handlePrev();
     }
+    setTouchStartX(null);
     setDragDeltaX(0);
-  };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (isAnimating || total <= 1) return;
-    setIsDragging(true);
-    setDragStartX(e.clientX);
-    setDragDeltaX(0);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    const delta = e.clientX - dragStartX;
-    setDragDeltaX(delta);
-  };
-
-  const handleMouseUpOrLeave = () => {
-    if (!isDragging) return;
-    setIsDragging(false);
-    if (dragDeltaX < -50) {
-      handleNext();
-    } else if (dragDeltaX > 50) {
-      handlePrev();
-    }
-    setDragDeltaX(0);
-  };
-
-  // Helper for rendering client company logos matching Radix reference
-  const renderCompanyLogo = (companyLogo?: string) => {
-    if (!companyLogo) return null;
-
-    if (companyLogo.toUpperCase().includes('URBAN SPACE')) {
-      return (
-        <div className="flex items-center gap-1.5" title="Urban Space Interiors">
-          <div className="w-5 h-5 bg-[#E31E24] text-white flex items-center justify-center font-display font-black text-[10px] rounded-xs shadow-xs">
-            U
-          </div>
-          <span className="font-display font-extrabold text-xs tracking-wider text-[#2C3D6C]">
-            URBAN SPACE
-          </span>
-        </div>
-      );
-    }
-
-    if (companyLogo.toUpperCase().includes('AB NATURALS')) {
-      return (
-        <div className="flex items-center gap-1.5" title="AB Naturals">
-          <svg className="w-4 h-4 text-emerald-600 fill-current" viewBox="0 0 24 24">
-            <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" />
-          </svg>
-          <span className="font-display font-black text-xs tracking-wider text-[#2C3D6C]">
-            AB NATURALS
-          </span>
-        </div>
-      );
-    }
-
-    if (companyLogo.toUpperCase().includes('HERBIONICS')) {
-      return (
-        <div className="flex items-center gap-1" title="Herbionics">
-          <span className="font-display font-black text-xs tracking-wider text-[#2C3D6C]">
-            HERBIONICS
-          </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-[#E31E24]" />
-        </div>
-      );
-    }
-
-    if (companyLogo.toUpperCase().includes('FITFUEL')) {
-      return (
-        <div className="flex items-center gap-0.5" title="FitFuel Nutrition">
-          <span className="font-display font-black text-xs tracking-tight text-[#E31E24]">
-            FIT
-          </span>
-          <span className="font-display font-black text-xs tracking-tight text-[#2C3D6C]">
-            FUEL
-          </span>
-        </div>
-      );
-    }
-
-    return (
-      <span className="font-display font-extrabold text-xs tracking-wider text-[#2C3D6C]/80 uppercase">
-        {companyLogo}
-      </span>
-    );
   };
 
   if (!total && hideIfEmpty) {
     return null;
   }
 
-  // Render slots relative to current index:
-  // Slot -1: left peek
-  // Slots 0 to visibleCount - 1: prominent active cards
-  // Slot visibleCount: right peek
-  // Slot visibleCount + 1: transition buffer
-  const slotsToRender = useMemo(() => {
-    const slots: number[] = [];
-    const minSlot = -1;
-    const maxSlot = visibleCount + 1;
-    for (let s = minSlot; s <= maxSlot; s++) {
-      slots.push(s);
+  const visibleItems = useMemo(() => {
+    if (!total) return [];
+    const items: Testimonial[] = [];
+    for (let i = 0; i < visibleCount; i++) {
+      items.push(testimonials[(currentIndex + i) % total]);
     }
-    return slots;
-  }, [visibleCount]);
+    return items;
+  }, [testimonials, currentIndex, visibleCount, total]);
+
+  // Architectural stagger offsets matching the 4-column desktop reference
+  const getStaggerClass = (slotIdx: number) => {
+    if (visibleCount === 4) {
+      switch (slotIdx) {
+        case 0:
+          return 'xl:mt-0';
+        case 1:
+          return 'xl:mt-16';
+        case 2:
+          return 'xl:mt-5';
+        case 3:
+          return 'xl:mt-10';
+        default:
+          return '';
+      }
+    }
+    if (visibleCount === 3) {
+      switch (slotIdx) {
+        case 0:
+          return 'lg:mt-0';
+        case 1:
+          return 'lg:mt-12';
+        case 2:
+          return 'lg:mt-4';
+        default:
+          return '';
+      }
+    }
+    if (visibleCount === 2) {
+      return slotIdx === 1 ? 'md:mt-8' : 'md:mt-0';
+    }
+    return '';
+  };
+
+  const formattedSlideCounter = `${String(currentIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 
   return (
     <section
-      aria-label="Testimonials"
-      className="py-20 sm:py-28 bg-[#F8FAFC] border-y border-[#E2E6EE] overflow-hidden relative select-none"
+      aria-label="Client Testimonials"
+      className="py-16 sm:py-24 bg-[#F7F9FC] border-y border-[#E2E6EE] overflow-hidden relative"
     >
-      {/* Subtle Ambient Radial Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[520px] bg-gradient-to-r from-blue-50/50 via-slate-50/30 to-red-50/30 rounded-full blur-3xl pointer-events-none -z-10" />
-
-      {/* 1. Centered Section Header */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-12 sm:mb-16">
-        {eyebrow && (
-          <div className="inline-flex items-center gap-2 mb-2.5">
-            <span className="w-2 h-2 rounded-full bg-[#E31E24]" />
-            <span className="font-mono text-xs font-bold text-[#E31E24] tracking-widest uppercase">
-              {eyebrow}
-            </span>
-          </div>
-        )}
-        <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#2C3D6C] tracking-tight">
-          {title}
-        </h2>
-        {subtitle && (
-          <p className="font-sans-body text-xs sm:text-sm text-[#46516A] mt-3 max-w-xl mx-auto leading-relaxed">
-            {subtitle}
-          </p>
-        )}
-      </div>
-
-      {/* 2. Horizontal Testimonial Carousel Viewport */}
-      <div
-        ref={containerRef}
-        tabIndex={0}
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Testimonial slider"
-        onKeyDown={handleKeyDown}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUpOrLeave}
-        onMouseLeave={handleMouseUpOrLeave}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        className="relative w-full overflow-hidden cursor-grab active:cursor-grabbing focus:outline-none py-2"
-        style={{ minHeight: '480px' }}
-      >
-        {/* Sliding Track */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 relative">
+        {/* Architectural Vertical Dashed Column Guides (Tablet / Desktop Reference Frame) */}
         <div
-          className="flex items-stretch"
-          style={{
-            transform: `translate3d(${centerOffset + slideOffset + dragDeltaX}px, 0, 0)`,
-            transition:
-              transitionEnabled && !isDragging
-                ? 'transform 450ms cubic-bezier(0.25, 1, 0.5, 1)'
-                : 'none',
-            gap: `${gap}px`,
-          }}
+          aria-hidden="true"
+          className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6 absolute inset-y-0 inset-x-5 sm:inset-x-6 lg:inset-x-10 pointer-events-none"
         >
-          {slotsToRender.map((slot) => {
-            const itemIndex = (currentIndex + slot + total * 100) % total;
-            const item = testimonials[itemIndex];
-            if (!item) return null;
-
-            // Determine if card is in the active center group or outer preview
-            const isActive = slot >= 0 && slot < visibleCount;
-            const isPeek = slot === -1 || slot === visibleCount;
-            const isVideo = item.isVideoTestimonial;
-
-            return (
-              <div
-                key={`slot-${slot}-${item.id}`}
-                style={{
-                  width: `${cardWidth}px`,
-                  minWidth: `${cardWidth}px`,
-                  maxWidth: `${cardWidth}px`,
-                }}
-                className={`shrink-0 rounded-2xl sm:rounded-3xl border transition-all duration-300 flex flex-col justify-between overflow-hidden ${
-                  isActive
-                    ? 'opacity-100 scale-100 border-[#CFDFEE] shadow-sm hover:shadow-xl hover:border-[#E31E24] bg-white'
-                    : isPeek
-                    ? 'opacity-40 scale-[0.98] border-[#CFDFEE]/80 bg-white pointer-events-none'
-                    : 'opacity-0 scale-95 pointer-events-none'
-                }`}
-              >
-                {/* A. Testimonial Content Area (Speech Bubble) */}
-                <div className="relative bg-white p-6 sm:p-8 flex-1 flex flex-col justify-between min-h-[240px] sm:min-h-[260px]">
-                  {/* Upper Row: Cyan Quotation Mark + Company Logo */}
-                  <div className="flex items-center justify-between gap-4 mb-4">
-                    <div className="text-[#0284c7] shrink-0">
-                      <svg className="w-8 h-8 sm:w-9 sm:h-9 fill-current" viewBox="0 0 24 24">
-                        <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-                      </svg>
-                    </div>
-
-                    {item.companyLogo && (
-                      <div className="shrink-0">
-                        {renderCompanyLogo(item.companyLogo)}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Testimonial Quote Text */}
-                  <p className="font-sans-body text-xs sm:text-[14px] text-[#2C3D6C] leading-relaxed my-auto font-normal">
-                    {item.quote}
-                  </p>
-
-                  {/* Downward Speech Bubble Pointer / Notch */}
-                  <div
-                    className="absolute -bottom-[9px] left-8 w-0 h-0 border-l-[9px] border-l-transparent border-r-[9px] border-r-transparent border-t-[9px] border-t-white z-20 drop-shadow-[0_1px_1px_rgba(0,0,0,0.06)]"
-                    aria-hidden="true"
-                  />
-                </div>
-
-                {/* B. Client Information Footer */}
-                {isVideo ? (
-                  /* Dedicated Video Testimonial Card Footer (Radix 3rd Card Reference) */
-                  <div className="bg-[#1C2536] text-white p-5 sm:p-6 flex items-center justify-between gap-4 relative z-10 border-t border-[#1C2536]">
-                    {/* Video Thumbnail with Centered Play Button */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveVideo(item);
-                      }}
-                      className="relative w-16 h-16 sm:w-20 sm:h-16 rounded-xl overflow-hidden shrink-0 group/video cursor-pointer border border-white/20 shadow-md focus:outline-none"
-                      aria-label={`Watch video testimonial by ${item.clientName}`}
-                    >
-                      <img
-                        src={item.videoThumbnail || item.avatar}
-                        alt={item.clientName}
-                        className="w-full h-full object-cover group-hover/video:scale-108 transition-transform duration-300"
-                      />
-                      <div className="absolute inset-0 bg-black/40 group-hover/video:bg-black/20 transition-colors flex items-center justify-center">
-                        <div className="w-8 h-8 rounded-full bg-white text-[#1C2536] flex items-center justify-center shadow-lg group-hover/video:bg-[#E31E24] group-hover/video:text-white transition-all transform group-hover/video:scale-110">
-                          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                        </div>
-                      </div>
-                    </button>
-
-                    {/* Contrasting Author Info */}
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-display font-bold text-sm sm:text-base text-white truncate">
-                        {item.clientName}
-                      </h4>
-                      <p className="font-sans-body text-xs text-white/80 truncate mt-0.5 font-medium">
-                        {item.company}
-                      </p>
-                      {item.role && (
-                        <p className="font-sans-body text-[11px] text-white/50 truncate">
-                          {item.role}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  /* Standard Testimonial Card Footer */
-                  <div className="bg-[#EEF4F9] p-5 sm:p-6 flex items-center gap-4 relative z-10 border-t border-[#DDE8F2]">
-                    {/* Client Profile Image */}
-                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden shrink-0 border border-[#DCE7F2] shadow-2xs bg-white">
-                      {item.avatar ? (
-                        <img
-                          src={item.avatar}
-                          alt={item.clientName}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-[#2C3D6C] text-white flex items-center justify-center font-display font-black text-lg">
-                          {item.clientName.charAt(0)}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Client Name & Designation */}
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-display font-bold text-sm sm:text-base text-[#2C3D6C] truncate">
-                        {item.clientName}
-                      </h4>
-                      <p className="font-sans-body text-xs text-[#46516A] truncate mt-0.5 font-medium">
-                        {item.company}
-                      </p>
-                      {item.role && (
-                        <p className="font-sans-body text-[11px] text-[#46516A]/75 truncate">
-                          {item.role}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {Array.from({ length: visibleCount }).map((_, colIdx) => (
+            <div
+              key={colIdx}
+              className={`h-full border-l border-dashed border-[#E2E6EE] ${
+                colIdx === visibleCount - 1 ? 'border-r' : ''
+              }`}
+            />
+          ))}
         </div>
-      </div>
 
-      {/* 3. Centered Circular Navigation Controls */}
-      <div className="flex items-center justify-center gap-4 mt-10 sm:mt-12">
-        <button
-          type="button"
-          onClick={handlePrev}
-          disabled={total <= 1 || isAnimating}
-          aria-label="Previous testimonial"
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#2C3D6C] text-white hover:bg-[#E31E24] shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#E31E24] focus:ring-offset-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-        >
-          <ChevronLeft className="w-5 h-5 stroke-[2.5]" />
-        </button>
-        <button
-          type="button"
-          onClick={handleNext}
-          disabled={total <= 1 || isAnimating}
-          aria-label="Next testimonial"
-          className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#2C3D6C] text-white hover:bg-[#E31E24] shadow-md hover:shadow-lg flex items-center justify-center transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#E31E24] focus:ring-offset-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-        >
-          <ChevronRight className="w-5 h-5 stroke-[2.5]" />
-        </button>
-      </div>
-
-      {/* 4. Interactive Video Testimonial Modal */}
-      {activeVideo && (
-        <div className="fixed inset-0 z-50 bg-[#2C3D6C]/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl overflow-hidden shadow-2xl border border-white/20 animate-in fade-in zoom-in-95 duration-200">
-            {/* Modal Header */}
-            <div className="bg-[#1C2536] text-white px-6 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-[#E31E24] text-white flex items-center justify-center">
-                  <Play className="w-4 h-4 fill-white ml-0.5" />
-                </div>
-                <div>
-                  <h3 className="font-display font-bold text-sm text-white">
-                    {activeVideo.clientName} • Client Review
-                  </h3>
-                  <p className="font-sans-body text-[11px] text-white/70">
-                    {activeVideo.company} ({activeVideo.projectScope})
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setActiveVideo(null)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Video Viewport Simulated Player */}
-            <div className="relative aspect-video bg-black flex items-center justify-center overflow-hidden">
-              <img
-                src={activeVideo.videoThumbnail || activeVideo.avatar}
-                alt={activeVideo.clientName}
-                className="w-full h-full object-cover opacity-85"
+        {/* 1. Header Zone — Reference Composition */}
+        <div className="relative z-10 pb-8 md:pb-10 border-b border-dashed border-[#E2E6EE]">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+            {/* Column 1: Small Crimson Square + Kicker */}
+            <div className="md:col-span-3 flex items-center justify-center md:justify-start md:self-start md:pt-1.5 gap-2">
+              <span
+                aria-hidden="true"
+                className="w-1.5 h-1.5 bg-[#E31E24] shrink-0"
               />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 flex flex-col justify-between p-6">
-                <div className="flex items-center justify-between text-white text-xs">
-                  <span className="bg-red-600/90 text-white px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                    Verified Video Testimonial
-                  </span>
-                  <div className="flex items-center gap-2 text-white/80">
-                    <Volume2 className="w-4 h-4" />
-                    <span>HD 1080p</span>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <blockquote className="text-white font-sans-body text-xs sm:text-sm italic leading-relaxed max-w-xl bg-black/40 backdrop-blur-xs p-3.5 rounded-xl border border-white/10">
-                    "{activeVideo.quote}"
-                  </blockquote>
-                  <div className="flex items-center justify-between text-xs text-white/80">
-                    <span>Pixelion Design Co. Partner Interview</span>
-                    <span>1:42 / 1:42</span>
-                  </div>
-                  {/* Progress Bar */}
-                  <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
-                    <div className="h-full bg-[#E31E24] w-full" />
-                  </div>
-                </div>
-              </div>
+              <span className="font-mono text-[11px] font-bold text-[#2C3D6C] tracking-[0.18em] uppercase whitespace-nowrap">
+                {eyebrow}
+              </span>
             </div>
 
-            {/* Modal Footer */}
-            <div className="p-6 bg-[#F8FAFC] flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-2 text-xs text-[#46516A]">
-                <Sparkles className="w-4 h-4 text-[#E31E24]" />
-                <span>Verified Client Collaboration with <strong>Pixelion Design Co.</strong></span>
-              </div>
+            {/* Columns 2-3: Editorial Headline + Subtitle */}
+            <div className="md:col-span-6 text-center md:text-left">
+              <h2 className="font-display font-black text-3xl sm:text-4xl lg:text-[42px] text-[#2C3D6C] tracking-tight leading-[1.08] text-balance">
+                {title}
+              </h2>
+              {subtitle && (
+                <p className="font-sans-body text-xs sm:text-sm text-[#46516A] mt-2.5 max-w-lg mx-auto md:mx-0 leading-relaxed">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+
+            {/* Column 4: Desktop Slide Counter & Prev/Next Controls */}
+            <div className="hidden md:flex md:col-span-3 items-center justify-end gap-3">
+              <span className="font-mono tabular-nums text-xs font-semibold text-[#46516A] mr-1">
+                {formattedSlideCounter}
+              </span>
               <button
                 type="button"
-                onClick={() => setActiveVideo(null)}
-                className="w-full sm:w-auto bg-[#2C3D6C] hover:bg-[#E31E24] text-white px-6 py-2.5 rounded-full font-cta text-xs font-bold tracking-wider transition-colors shadow-sm cursor-pointer"
+                onClick={handlePrev}
+                disabled={total <= 1}
+                aria-label="Previous testimonial"
+                className="w-11 h-11 rounded-full bg-[#FDFEFE] border border-[#E2E6EE] text-[#2C3D6C] hover:bg-[#E31E24] hover:text-white hover:border-[#E31E24] shadow-2xs flex items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#E31E24] focus-visible:ring-offset-2 disabled:opacity-40 cursor-pointer"
               >
-                Close Review
+                <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={total <= 1}
+                aria-label="Next testimonial"
+                className="w-11 h-11 rounded-full bg-[#2C3D6C] border border-[#2C3D6C] text-white hover:bg-[#E31E24] hover:border-[#E31E24] shadow-xs flex items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#E31E24] focus-visible:ring-offset-2 disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
               </button>
             </div>
           </div>
+
+          {/* Architectural Intersection Crosshairs (+) aligned to vertical column guides */}
+          {visibleCount > 1 && (
+            <div
+              aria-hidden="true"
+              className={`hidden md:grid gap-5 lg:gap-6 absolute -bottom-[7px] inset-x-0 pointer-events-none select-none ${
+                visibleCount === 4
+                  ? 'grid-cols-4'
+                  : visibleCount === 3
+                  ? 'grid-cols-3'
+                  : 'grid-cols-2'
+              }`}
+            >
+              {Array.from({ length: visibleCount }).map((_, idx) => (
+                <div key={idx} className="relative h-3">
+                  {idx > 0 && (
+                    <span className="absolute -left-[4px] top-0 font-mono text-xs text-[#2C3D6C]/55 bg-[#F7F9FC] px-0.5 leading-none">
+                      +
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-      )}
+
+        {/* 2. Interactive Carousel Region */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Client testimonials carousel"
+          onKeyDown={handleKeyDown}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          className="relative z-10 pt-8 sm:pt-10 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#E31E24] focus-visible:ring-offset-4 rounded-2xl touch-pan-y"
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`${currentIndex}-${visibleCount}`}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 1, x: 0 }
+                  : { opacity: 0, x: direction * 20 }
+              }
+              animate={{
+                opacity: 1,
+                x: touchStartX !== null ? dragDeltaX : 0,
+              }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 1, x: 0 }
+                  : { opacity: 0, x: direction * -16 }
+              }
+              transition={{
+                duration: touchStartX !== null ? 0 : prefersReducedMotion ? 0.01 : 0.24,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className={`grid gap-5 lg:gap-6 items-start ${
+                visibleCount === 4
+                  ? 'grid-cols-4'
+                  : visibleCount === 3
+                  ? 'grid-cols-3'
+                  : visibleCount === 2
+                  ? 'grid-cols-2'
+                  : 'grid-cols-1 max-w-md mx-auto'
+              }`}
+            >
+              {visibleItems.map((item, slotIdx) => {
+                const ratingValue = Math.min(5, Math.max(1, item.rating ?? 5));
+                const formattedRating = `${ratingValue.toFixed(1)}/5`;
+                const subtitleMeta = [item.role, item.company].filter(Boolean).join(' · ');
+
+                return (
+                  <article
+                    key={`${item.id}-${slotIdx}`}
+                    className={`bg-[#FDFEFE] border border-[#E2E6EE] rounded-2xl p-6 sm:p-7 flex flex-col justify-between shadow-[0_12px_30px_-14px_rgba(44,61,108,0.10)] hover:border-[#2C3D6C]/35 hover:shadow-[0_18px_36px_-14px_rgba(44,61,108,0.14)] transition-[border-color,box-shadow] duration-200 min-h-[290px] sm:min-h-[305px] ${getStaggerClass(
+                      slotIdx
+                    )}`}
+                  >
+                    <div>
+                      {/* Top Row: Rating + Crimson Stars + Mobile Quote Glyph */}
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        {/* Desktop Rating Left / Mobile Stars Left */}
+                        <div className="hidden md:flex items-center justify-between w-full gap-2">
+                          <span className="font-mono tabular-nums text-xs font-bold text-[#2C3D6C]">
+                            {formattedRating}
+                          </span>
+                          <div
+                            className="flex items-center gap-0.5"
+                            aria-label={`${ratingValue} out of 5 stars`}
+                          >
+                            {Array.from({ length: 5 }).map((_, starIdx) => (
+                              <Star
+                                key={starIdx}
+                                className={`w-3.5 h-3.5 ${
+                                  starIdx < Math.round(ratingValue)
+                                    ? 'fill-[#E31E24] text-[#E31E24]'
+                                    : 'fill-[#E2E6EE] text-[#E2E6EE]'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Mobile Top Row matching Mobile Reference */}
+                        <div className="flex md:hidden items-center justify-between w-full gap-3">
+                          <div
+                            className="flex items-center gap-1"
+                            aria-label={`${ratingValue} out of 5 stars`}
+                          >
+                            {Array.from({ length: 5 }).map((_, starIdx) => (
+                              <Star
+                                key={starIdx}
+                                className={`w-4 h-4 ${
+                                  starIdx < Math.round(ratingValue)
+                                    ? 'fill-[#E31E24] text-[#E31E24]'
+                                    : 'fill-[#E2E6EE] text-[#E2E6EE]'
+                                }`}
+                              />
+                            ))}
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-mono tabular-nums text-xs font-bold text-[#2C3D6C]">
+                              {formattedRating}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className="w-7 h-7 rounded-full bg-[#E31E24]/10 text-[#E31E24] flex items-center justify-center font-serif-expressive font-bold text-lg leading-none pt-1"
+                            >
+                              “
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Quiet Service / Scope Metadata (Unboxed) */}
+                      {item.projectScope && (
+                        <p className="font-sans-body text-[11px] font-medium text-[#46516A] mb-3 truncate">
+                          {item.projectScope}
+                        </p>
+                      )}
+
+                      {/* Quote Prose with Clean Opening Mark */}
+                      <blockquote className="font-sans-body text-[15px] md:text-[13.5px] leading-[1.65] text-[#2C3D6C]">
+                        <span
+                          aria-hidden="true"
+                          className="hidden md:inline font-serif-expressive font-bold text-[#E31E24] mr-0.5"
+                        >
+                          “
+                        </span>
+                        <span className="md:hidden">“</span>
+                        {item.quote}”
+                      </blockquote>
+                    </div>
+
+                    {/* Client Identity Footer */}
+                    <div className="flex items-center gap-3 pt-6 mt-auto">
+                      <ClientAvatar avatar={item.avatar} clientName={item.clientName} />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-display font-bold text-sm text-[#2C3D6C] truncate">
+                          {item.clientName}
+                        </h3>
+                        {subtitleMeta && (
+                          <p className="font-sans-body text-xs text-[#46516A] truncate mt-0.5">
+                            {subtitleMeta}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* 3. Pagination & Mobile Navigation Controls */}
+        <div className="relative z-10 mt-8 sm:mt-10 flex items-center justify-center gap-2 sm:gap-3">
+          {/* Mobile Prev Button */}
+          <button
+            type="button"
+            onClick={handlePrev}
+            disabled={total <= 1}
+            aria-label="Previous testimonial"
+            className="flex md:hidden w-11 h-11 rounded-full bg-[#FDFEFE] border border-[#E2E6EE] text-[#2C3D6C] hover:bg-[#E31E24] hover:text-white hover:border-[#E31E24] shadow-2xs items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#E31E24] disabled:opacity-40 shrink-0 cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+          </button>
+
+          {/* Pagination Dots */}
+          <div
+            role="tablist"
+            aria-label="Select testimonial slide"
+            className="flex items-center justify-center flex-wrap gap-0.5 sm:gap-1"
+          >
+            {testimonials.map((t, idx) => {
+              const isActive = idx === currentIndex;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Show testimonial ${idx + 1} of ${total}: ${t.clientName}`}
+                  onClick={() => handleSelectDot(idx)}
+                  className="w-7 h-9 sm:w-8 sm:h-9 flex items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#E31E24] cursor-pointer group"
+                >
+                  <span
+                    className={`block rounded-full transition-all duration-200 ${
+                      isActive
+                        ? 'w-2.5 h-2.5 bg-[#E31E24]'
+                        : 'w-2 h-2 bg-[#2C3D6C]/25 group-hover:bg-[#2C3D6C]/55'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Mobile Next Button */}
+          <button
+            type="button"
+            onClick={handleNext}
+            disabled={total <= 1}
+            aria-label="Next testimonial"
+            className="flex md:hidden w-11 h-11 rounded-full bg-[#2C3D6C] border border-[#2C3D6C] text-white hover:bg-[#E31E24] hover:border-[#E31E24] shadow-xs items-center justify-center transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#E31E24] disabled:opacity-40 shrink-0 cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

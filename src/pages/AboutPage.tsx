@@ -27,7 +27,7 @@ import LazyImage from '../components/LazyImage';
 import PageHero from '../components/PageHero';
 import PreFooterBanner from '../components/PreFooterBanner';
 import WhatsAppIcon from '../components/WhatsAppIcon';
-import ankitPortrait from '../assets/images/ankit_jadhav_portrait_1796705648734.jpg';
+import ProfileCard from '../components/ProfileCard';
 import harshilPortrait from '../assets/images/harshil_amin_portrait_1796705645702.jpg';
 import mayankPortrait from '../assets/images/mayank_joshi_portrait_1796705646150.jpg';
 
@@ -52,7 +52,7 @@ const studioCollaborators: Collaborator[] = [
     role: 'UI/UX Designer',
     bio: 'Crafts intuitive user flows, wireframes, and scalable interface systems for digital products.',
     specialties: ['Wireframing', 'Prototyping', 'Design Systems'],
-    image: '/assets/team/pranshu-patel.jpg',
+    image: '/assets/aistudio/Pranshu_Patel_1c4f7836.jpeg',
     workLink: '/work?category=UI%2FUX%20Design',
     workLabel: 'UI/UX Work',
   },
@@ -61,7 +61,7 @@ const studioCollaborators: Collaborator[] = [
     role: 'Developer',
     bio: 'Translates brand designs and prototypes into responsive, fast-loading web applications.',
     specialties: ['Frontend Architecture', 'Responsive UI', 'Optimization'],
-    image: ankitPortrait,
+    image: '/assets/aistudio/Ankit_Jadhav_1e117c9f.jpeg',
     workLink: '/work?category=Web%20Design',
     workLabel: 'Web Projects',
   },
@@ -303,138 +303,149 @@ export default function AboutPage({ setCursorState, onOpenContact }: AboutPagePr
         </div>
       </section>
 
-      {/* 4. "MEET THE FOUNDER" — Expanded Editorial Studio Profile */}
+      {/* 4. "MEET THE FOUNDER" — Interactive ProfileCard & Editorial Studio Profile */}
       <section className="py-16 sm:py-24 bg-[#FDFEFE] border-y border-[#E2E6EE]/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="max-w-[1200px] mx-auto">
-            <span className="font-mono text-xs font-bold text-[#E31E24] tracking-widest uppercase block mb-5 text-center md:text-left">
+            <span className="font-mono text-xs font-bold text-[#E31E24] tracking-widest uppercase block mb-6 text-center md:text-left">
               MEET THE FOUNDER
             </span>
 
-            <div className="bg-white border border-[#E2E6EE] rounded-3xl shadow-sm overflow-hidden">
-              <div className="p-6 sm:p-9 lg:p-12 grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
-                {/* Left Column — Founder Portrait */}
-                <div className="md:col-span-5 lg:col-span-4 flex justify-center">
-                  <div className="w-full max-w-[300px] md:max-w-none aspect-[4/5] rounded-2xl overflow-hidden border border-[#E2E6EE] shadow-md bg-[#F3F5F9]">
-                    <img
-                      src="/assets/dhruvrajsinh-rana.jpg"
-                      alt="Rana Dhruvrajsinh — Founder of Pixelion Design Co."
-                      className="w-full h-full object-cover object-top"
-                    />
-                  </div>
-                </div>
-
-                {/* Right Column — Founder Information */}
-                <div className="md:col-span-7 lg:col-span-8 space-y-5 text-center md:text-left">
-                  <div>
-                    <h3 className="font-display font-black text-2xl sm:text-3xl lg:text-4xl text-[#2C3D6C] tracking-tight">
-                      Rana Dhruvrajsinh
-                    </h3>
-                    <p className="font-mono text-xs sm:text-sm font-bold text-[#E31E24] uppercase tracking-wider mt-1.5">
-                      Founder &amp; Creative Designer
-                    </p>
-                  </div>
-
-                  <p className="font-sans-body text-sm sm:text-base text-[#46516A] leading-relaxed max-w-2xl mx-auto md:mx-0">
-                    A passionate designer with a vision to help brands tell their story through design. With years of experience and a keen eye for detail, he leads PixelionDesignCo with creativity, dedication and purpose.
-                  </p>
-
-                  {/* Creative Expertise — Verified Capabilities Only */}
-                  <div className="pt-1">
-                    <span className="font-mono text-[10px] font-bold text-[#46516A]/80 uppercase tracking-widest block mb-2.5">
-                      CREATIVE EXPERTISE
-                    </span>
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-                      {[
-                        'Brand Identity Systems',
-                        'UI/UX Design',
-                        'Packaging & Print',
-                        'Digital Invitations',
-                        'Social Media Creatives',
-                        'Corporate Stationery',
-                      ].map((skill) => (
-                        <span
-                          key={skill}
-                          className="px-3 py-1.5 rounded-lg bg-[#F7F9FC] border border-[#E2E6EE] font-sans-body text-xs font-semibold text-[#2C3D6C]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Social Links & Full Bio Navigation */}
-                  <div className="pt-4 border-t border-[#E2E6EE] flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="flex items-center gap-2.5 text-[#2C3D6C]">
-                      <a
-                        href={studioInfo.linkedin}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-9 h-9 rounded-full bg-[#2C3D6C]/5 hover:bg-[#E31E24] hover:text-white flex items-center justify-center transition-colors text-xs font-bold"
-                        title="LinkedIn"
-                      >
-                        in
-                      </a>
-                      <a
-                        href={studioInfo.behance}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-9 h-9 rounded-full bg-[#2C3D6C]/5 hover:bg-[#E31E24] hover:text-white flex items-center justify-center transition-colors text-xs font-bold"
-                        title="Behance"
-                      >
-                        Bē
-                      </a>
-                      <a
-                        href={studioInfo.instagram}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-9 h-9 rounded-full bg-[#2C3D6C]/5 hover:bg-[#E31E24] hover:text-white flex items-center justify-center transition-colors text-xs"
-                        title="Instagram"
-                      >
-                        <Instagram className="w-4 h-4" />
-                      </a>
-                      <a
-                        href={studioInfo.whatsapp}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-9 h-9 rounded-full bg-[#2C3D6C]/5 hover:bg-[#E31E24] hover:text-white flex items-center justify-center transition-colors"
-                        title="WhatsApp"
-                        aria-label="WhatsApp"
-                      >
-                        <WhatsAppIcon className="w-4 h-4" />
-                      </a>
-                    </div>
-
-                    <Link
-                      to="/founder"
-                      className="inline-flex items-center gap-2 font-sans-body text-xs sm:text-sm font-bold text-[#2C3D6C] hover:text-[#E31E24] transition-colors group"
-                    >
-                      <span>View Full Bio &amp; Credentials</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
-                </div>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Left Column — Interactive React Bits ProfileCard */}
+              <div className="md:col-span-5 lg:col-span-4 flex justify-center md:justify-start">
+                <ProfileCard
+                  name="Rana Dhruvrajsinh"
+                  title="Founder & Creative Designer"
+                  handle="pixeliondesign_1702"
+                  status="Bharuch, Gujarat"
+                  statusColor="#E31E24"
+                  contactText="Contact"
+                  avatarUrl="/assets/dhruvrajsinh-rana.jpg"
+                  showUserInfo={true}
+                  onContactClick={onOpenContact}
+                  theme="light"
+                  holo={0.15}
+                  glare={0.2}
+                  tiltStrength={6}
+                  parallax={3}
+                  radius={18}
+                  enableTilt={true}
+                  intro={true}
+                  enableMobileTilt={false}
+                />
               </div>
 
-              {/* Subtle Bottom Studio & Credential Information Strip */}
-              <div className="border-t border-[#E2E6EE] bg-[#F7F9FC]/70 px-6 sm:px-9 lg:px-12 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-6 text-center sm:text-left">
-                <div className="flex items-center justify-center sm:justify-start gap-2.5 text-xs">
-                  <MapPin className="w-4 h-4 text-[#E31E24] shrink-0" />
-                  <span className="text-[#46516A]">
-                    Studio Base: <strong className="text-[#2C3D6C]">{studioInfo.location}</strong>
-                  </span>
+              {/* Right Column — Founder Information */}
+              <div className="md:col-span-7 lg:col-span-8 space-y-5 text-center md:text-left">
+                <div>
+                  <h3 className="font-display font-black text-2xl sm:text-3xl lg:text-4xl text-[#2C3D6C] tracking-tight">
+                    Rana Dhruvrajsinh
+                  </h3>
+                  <p className="font-mono text-xs sm:text-sm font-bold text-[#E31E24] uppercase tracking-wider mt-1.5">
+                    Founder &amp; Creative Designer
+                  </p>
                 </div>
-                <div className="flex items-center justify-center sm:justify-start gap-2.5 text-xs">
-                  <Award className="w-4 h-4 text-[#E31E24] shrink-0" />
-                  <span className="text-[#46516A]">
-                    Certified: <strong className="text-[#2C3D6C]">CED Gujarat &amp; UI/UX Design</strong>
+
+                <p className="font-sans-body text-sm sm:text-base text-[#46516A] leading-relaxed max-w-2xl mx-auto md:mx-0">
+                  A passionate designer with a vision to help brands tell their story through design. With years of experience and a keen eye for detail, he leads PixelionDesignCo with creativity, dedication and purpose.
+                </p>
+
+                {/* Creative Expertise — Verified Capabilities Only */}
+                <div className="pt-1">
+                  <span className="font-mono text-[10px] font-bold text-[#46516A]/80 uppercase tracking-widest block mb-2.5">
+                    CREATIVE EXPERTISE
                   </span>
+                  <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                    {[
+                      'Brand Identity Systems',
+                      'UI/UX Design',
+                      'Packaging & Print',
+                      'Digital Invitations',
+                      'Social Media Creatives',
+                      'Corporate Stationery',
+                    ].map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-3 py-1.5 rounded-lg bg-[#F7F9FC] border border-[#E2E6EE] font-sans-body text-xs font-semibold text-[#2C3D6C]"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex items-center justify-center sm:justify-start gap-2.5 text-xs">
-                  <Compass className="w-4 h-4 text-[#E31E24] shrink-0" />
-                  <span className="text-[#46516A]">
-                    Studio: <strong className="text-[#2C3D6C]">{studioInfo.brandName}</strong>
-                  </span>
+
+                {/* Social Links & Full Bio Navigation */}
+                <div className="pt-4 border-t border-[#E2E6EE] flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-2.5 text-[#2C3D6C]">
+                    <a
+                      href={studioInfo.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-9 h-9 rounded-full bg-[#2C3D6C]/5 hover:bg-[#E31E24] hover:text-white flex items-center justify-center transition-colors text-xs font-bold"
+                      title="LinkedIn"
+                    >
+                      in
+                    </a>
+                    <a
+                      href={studioInfo.behance}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-9 h-9 rounded-full bg-[#2C3D6C]/5 hover:bg-[#E31E24] hover:text-white flex items-center justify-center transition-colors text-xs font-bold"
+                      title="Behance"
+                    >
+                      Bē
+                    </a>
+                    <a
+                      href={studioInfo.instagram}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-9 h-9 rounded-full bg-[#2C3D6C]/5 hover:bg-[#E31E24] hover:text-white flex items-center justify-center transition-colors text-xs"
+                      title="Instagram"
+                    >
+                      <Instagram className="w-4 h-4" />
+                    </a>
+                    <a
+                      href={studioInfo.whatsapp}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="w-9 h-9 rounded-full bg-[#2C3D6C]/5 hover:bg-[#E31E24] hover:text-white flex items-center justify-center transition-colors"
+                      title="WhatsApp"
+                      aria-label="WhatsApp"
+                    >
+                      <WhatsAppIcon className="w-4 h-4" />
+                    </a>
+                  </div>
+
+                  <Link
+                    to="/founder"
+                    className="inline-flex items-center gap-2 font-sans-body text-xs sm:text-sm font-bold text-[#2C3D6C] hover:text-[#E31E24] transition-colors group"
+                  >
+                    <span>View Full Bio &amp; Credentials</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </div>
+
+                {/* Subtle Studio & Credential Information Strip */}
+                <div className="border-t border-[#E2E6EE] bg-[#F7F9FC]/70 rounded-xl px-4 sm:px-5 py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center sm:text-left">
+                  <div className="flex items-center justify-center sm:justify-start gap-2 text-xs">
+                    <MapPin className="w-4 h-4 text-[#E31E24] shrink-0" />
+                    <span className="text-[#46516A]">
+                      Base: <strong className="text-[#2C3D6C]">{studioInfo.location}</strong>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center sm:justify-start gap-2 text-xs">
+                    <Award className="w-4 h-4 text-[#E31E24] shrink-0" />
+                    <span className="text-[#46516A]">
+                      Certified: <strong className="text-[#2C3D6C]">CED Gujarat &amp; UI/UX</strong>
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center sm:justify-start gap-2 text-xs">
+                    <Compass className="w-4 h-4 text-[#E31E24] shrink-0" />
+                    <span className="text-[#46516A]">
+                      Studio: <strong className="text-[#2C3D6C]">{studioInfo.brandName}</strong>
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -443,7 +454,7 @@ export default function AboutPage({ setCursorState, onOpenContact }: AboutPagePr
           {/* 4B. "OUR COLLABORATORS" — Compact Horizontal Profiles Matching Meet The Founder */}
           <div className="max-w-[1040px] mx-auto mt-12 sm:mt-14 pt-10 sm:pt-12 border-t border-[#E2E6EE]/80">
             <span className="font-mono text-xs font-bold text-[#E31E24] tracking-widest uppercase block mb-4 text-center md:text-left">
-              OUR COLLABORATORS
+              MEET OUR COLLABORATORS
             </span>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">

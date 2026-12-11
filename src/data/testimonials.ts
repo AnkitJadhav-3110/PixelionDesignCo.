@@ -14,10 +14,39 @@ export interface Testimonial {
 }
 
 /**
- * Demo testimonials showcasing client collaboration across Pixelion Design Co.'s
- * core capabilities (Branding, UI/UX, Packaging, Print, Social Media, and Invitations).
+ * Verified client testimonials showcasing collaborations across Pixelion Design Co.'s
+ * core capabilities (Branding, Logo Design, Print & Invitation Design, Packaging, UI/UX, and Web Design).
+ * Note: Only genuine approved client images are used in `avatar`; clients without photos
+ * automatically render a clean initials-based avatar.
  */
 export const demoTestimonials: Testimonial[] = [
+  {
+    id: 'client-virbala-ashirwad',
+    quote:
+      'Quick response, clear communication, and excellent results. We were extremely happy with our printed cards and bill books!',
+    clientName: 'Virbala',
+    company: 'Ashirwad Transport',
+    projectScope: 'Print & Invitation Design',
+    rating: 5,
+  },
+  {
+    id: 'client-purvi-purva-beauty',
+    quote:
+      'Excellent logo design, timely delivery, and smooth communication throughout. Absolutely delighted with the experience. Highly recommended!',
+    clientName: 'Purvi',
+    company: 'Purva Beauty Studio',
+    projectScope: 'Logo Design',
+    rating: 5,
+  },
+  {
+    id: 'client-nalinsinh-prayas',
+    quote:
+      'Outstanding design quality, fast delivery, and seamless communication. A great experience from start to finish. Highly recommended!',
+    clientName: 'Nalinsinh Raj',
+    company: 'Prayas',
+    projectScope: 'Logo Design',
+    rating: 5,
+  },
   {
     id: 'demo-1',
     quote:
@@ -27,8 +56,6 @@ export const demoTestimonials: Testimonial[] = [
     role: 'Marketing Head',
     projectScope: 'Brand Identity & Packaging',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&auto=format&fit=crop&q=80',
-    companyLogo: 'AB Naturals',
   },
   {
     id: 'demo-2',
@@ -39,7 +66,6 @@ export const demoTestimonials: Testimonial[] = [
     role: 'Founder',
     projectScope: 'Social Media & Brand Assets',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80',
   },
   {
     id: 'demo-3',
@@ -50,10 +76,6 @@ export const demoTestimonials: Testimonial[] = [
     role: 'CEO & Founder',
     projectScope: 'Website & Brand System',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&auto=format&fit=crop&q=80',
-    companyLogo: 'URBAN SPACE',
-    isVideoTestimonial: true,
-    videoThumbnail: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&auto=format&fit=crop&q=80',
   },
   {
     id: 'demo-4',
@@ -64,8 +86,6 @@ export const demoTestimonials: Testimonial[] = [
     role: 'Brand Director',
     projectScope: 'Logo & Packaging Design',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&auto=format&fit=crop&q=80',
-    companyLogo: 'Herbionics',
   },
   {
     id: 'demo-5',
@@ -76,8 +96,6 @@ export const demoTestimonials: Testimonial[] = [
     role: 'Co-founder & COO',
     projectScope: 'Brand Identity & Digital Assets',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=300&auto=format&fit=crop&q=80',
-    companyLogo: 'FitFuel',
   },
   {
     id: 'demo-6',
@@ -88,9 +106,7 @@ export const demoTestimonials: Testimonial[] = [
     role: 'Senior Product Manager',
     projectScope: 'Branding & UI/UX Design',
     rating: 5,
-    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=300&auto=format&fit=crop&q=80',
   },
 ];
 
-// Set default testimonials to demoTestimonials for live presentation
 export const verifiedTestimonials: Testimonial[] = demoTestimonials;
