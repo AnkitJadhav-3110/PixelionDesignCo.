@@ -28,9 +28,34 @@ const timelineData: TimelineEntry[] = [
     ],
   },
   {
+    period: 'APRIL 2026',
+    title: 'Graphic Design Essentials Certification',
+    organization: 'Canva Design School (The Canva Team)',
+    location: 'Online',
+    type: 'certification',
+    credentialId: '5f51d2',
+    description:
+      'Verified Canva Design School completion credential recognizing core graphic design principles, typography balance, and layout craft.',
+    highlights: [
+      'Visual composition, brand layout hierarchy & creative communication',
+    ],
+  },
+  {
+    period: 'NOVEMBER 2025',
+    title: 'Workshop: Redefining UX Workflows with AI',
+    organization: 'Red & White Skill Education',
+    location: 'Gujarat, India',
+    type: 'certification',
+    description:
+      'Participated in the workshop "Redefining UX Workflows with AI" conducted by Mohit Savaliya (SME, Design) and Ankit Dubey (Sr. Designer, Google).',
+    highlights: [
+      'Human-centered UX workflow optimization with AI-assisted ideation',
+    ],
+  },
+  {
     period: 'MARCH 2023',
-    title: 'UI/UX Design Course Certification',
-    organization: 'Teachnook Educational Consultant',
+    title: 'UI/UX Designing Course Certification',
+    organization: 'Teachnook × Wissenaire IIT Bhubaneswar',
     location: 'Online / India',
     type: 'certification',
     credentialId: 'TNINTC22-2961',

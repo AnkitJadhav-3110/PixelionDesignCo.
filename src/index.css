@@ -267,3 +267,50 @@ input, textarea, select, option, label {
   }
 }
 
+/* ==========================================================================
+   Dual-Row Testimonial Marquee Animations
+   ========================================================================== */
+
+@keyframes pixelion-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes pixelion-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.testimonial-marquee-left {
+  animation: pixelion-marquee-left 44s linear infinite;
+  will-change: transform;
+}
+
+.testimonial-marquee-right {
+  animation: pixelion-marquee-right 48s linear infinite;
+  will-change: transform;
+}
+
+.testimonial-row-group:hover .testimonial-marquee-left,
+.testimonial-row-group:hover .testimonial-marquee-right,
+.testimonial-row-group:focus-within .testimonial-marquee-left,
+.testimonial-row-group:focus-within .testimonial-marquee-right,
+.testimonial-marquee-paused {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-marquee-left,
+  .testimonial-marquee-right {
+    animation: none !important;
+    transform: none !important;
+  }
+}

@@ -282,15 +282,16 @@ export default function CertificationSlider({
 
               <div>
                 {/* Visual Certificate Card / Image Preview */}
-                <div className="relative aspect-[16/11] rounded-xl overflow-hidden bg-[#FDFEFE] border border-[#E2E6EE] mb-4 group-hover:border-[#E31E24]/30 transition-colors">
+                <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#F7F9FC] border border-[#E2E6EE] p-1.5 mb-4 group-hover:border-[#E31E24]/30 transition-colors">
                   <img
                     src={cert.image}
                     alt={`${cert.title} awarded by ${cert.issuer}`}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-contain rounded-lg group-hover:scale-[1.02] transition-transform duration-500"
                   />
                   {/* Subtle Zoom Overlay Icon */}
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 text-white font-sans-body text-xs font-bold tracking-wider">
+                  <div className="absolute inset-0 bg-[#2C3D6C]/55 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 text-white font-sans-body text-xs font-bold tracking-wider">
                     <ZoomIn className="w-4 h-4" />
                     <span>VIEW CERTIFICATE</span>
                   </div>
@@ -327,8 +328,8 @@ export default function CertificationSlider({
                     ID: {cert.credentialId}
                   </span>
                 ) : (
-                  <span className="text-[10px] uppercase font-bold text-emerald-700 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <span className="text-[10px] uppercase font-bold text-[#2C3D6C] flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
                     Verified Official
                   </span>
                 )}

@@ -28,6 +28,7 @@ import PageHero from '../components/PageHero';
 import PreFooterBanner from '../components/PreFooterBanner';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import ProfileCard from '../components/ProfileCard';
+import CertificationSlider from '../components/CertificationSlider';
 import harshilPortrait from '../assets/images/harshil_amin_portrait_1796705645702.jpg';
 import mayankPortrait from '../assets/images/mayank_joshi_portrait_1796705646150.jpg';
 
@@ -437,7 +438,7 @@ export default function AboutPage({ setCursorState, onOpenContact }: AboutPagePr
                   <div className="flex items-center justify-center sm:justify-start gap-2 text-xs">
                     <Award className="w-4 h-4 text-[#E31E24] shrink-0" />
                     <span className="text-[#46516A]">
-                      Certified: <strong className="text-[#2C3D6C]">CED Gujarat &amp; UI/UX</strong>
+                      Certified: <strong className="text-[#2C3D6C]">Canva, Teachnook &amp; CED</strong>
                     </span>
                   </div>
                   <div className="flex items-center justify-center sm:justify-start gap-2 text-xs">
@@ -581,6 +582,9 @@ export default function AboutPage({ setCursorState, onOpenContact }: AboutPagePr
           })}
         </div>
       </section>
+
+      {/* VERIFIED CERTIFICATIONS */}
+      <CertificationSlider />
 
       {/* 6. PRE-FOOTER BANNER */}
       <PreFooterBanner

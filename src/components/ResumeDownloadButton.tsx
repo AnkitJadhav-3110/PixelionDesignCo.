@@ -63,7 +63,10 @@ Pixelion Design Co. | Founder & Lead Designer
 --------------------------------------------------------------------------------
 EDUCATION & CERTIFICATIONS
 --------------------------------------------------------------------------------
-• UI/UX Design Course Certification — Teachnook Educational Consultant
+• Graphic Design Essentials — Canva Design School (Issued Apr 2026)
+  Credential ID: 5f51d2
+• Workshop: Redefining UX Workflows with AI — Red & White Skill Education (Nov 2025)
+• UI/UX Designing Course Certification — Teachnook x Wissenaire IIT Bhubaneswar
   Credential ID: TNINTC22-2961 (Issued Mar 2023)
 • Entrepreneurship Development Program — CED Gujarat (Issued Sep 2022)
   Centre For Entrepreneurship Development

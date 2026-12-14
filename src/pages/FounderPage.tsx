@@ -22,6 +22,7 @@ import LazyImage from '../components/LazyImage';
 import PageHero from '../components/PageHero';
 import PreFooterBanner from '../components/PreFooterBanner';
 import WhatsAppIcon from '../components/WhatsAppIcon';
+import CertificationSlider from '../components/CertificationSlider';
 
 interface FounderPageProps {
   setCursorState: (state: CursorState) => void;
@@ -106,10 +107,10 @@ export default function FounderPage({ setCursorState, onOpenContact }: FounderPa
         }}
         supportingLogosTitle="ACCREDITATIONS & RECOGNITION"
         supportingLogos={[
-          { name: 'CED Gujarat Certified', accent: '#E31E24' },
-          { name: 'Red & White Multimedia' },
-          { name: 'Canva Design Certified' },
-          { name: '120+ Brands Launched' },
+          { name: 'Canva Design Certified', accent: '#E31E24' },
+          { name: 'Teachnook × IIT Bhubaneswar' },
+          { name: 'Red & White UX & AI' },
+          { name: 'CED Gujarat Certified' },
         ]}
       />
 
@@ -314,6 +315,9 @@ export default function FounderPage({ setCursorState, onOpenContact }: FounderPa
           </div>
         </div>
       </section>
+
+      {/* VERIFIED CERTIFICATES & CREDENTIALS */}
+      <CertificationSlider />
 
       {/* SECTION 5: PERSONAL NOTE / CLOSING (Brand Statement) */}
       <section className="py-16 sm:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

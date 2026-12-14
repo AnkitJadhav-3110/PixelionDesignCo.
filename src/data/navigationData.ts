@@ -126,11 +126,6 @@ export const MAIN_NAVIGATION: NavMenuItem[] = [
     href: '/about',
   },
   {
-    id: 'testimonials',
-    label: 'Testimonials',
-    href: '/testimonials',
-  },
-  {
     id: 'contact',
     label: 'Contact Us',
     href: '/contact',

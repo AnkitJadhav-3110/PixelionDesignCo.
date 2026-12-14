@@ -100,10 +100,10 @@ export default function AboutSection({
                 CERTIFIED CREDENTIALS
               </span>
               <h4 className="font-display font-bold text-base text-[#2C3D6C] mt-0.5">
-                Teachnook UI/UX • CED Gujarat Entrepreneurship
+                Canva Graphic Design • Teachnook × IIT Bhubaneswar UI/UX • Red &amp; White AI UX
               </h4>
               <p className="font-sans-body text-xs text-[#46516A] mt-0.5">
-                Issued 2022 — 2023 • Credential TNINTC22-2961
+                Credentials: 5f51d2 (2026) • TNINTC22-2961 (2023) • CED Gujarat
               </p>
             </div>
 

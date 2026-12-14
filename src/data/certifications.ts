@@ -10,13 +10,33 @@ export interface Certification {
 
 export const certificationsData: Certification[] = [
   {
+    id: 'canva-graphic-design-essentials',
+    title: 'Graphic Design Essentials',
+    issuer: 'Canva Design School (The Canva Team)',
+    image: '/assets/aistudio/Screenshot_2026-12-14-17-12-25-09_e5d3893ac03954c6bb675ef2555b879b_28f2c9bc.jpg',
+    year: 'Apr 2026',
+    credentialId: '5f51d2',
+    description:
+      'Certificate of Completion awarded to Rana Dhruvrajsinh for Graphic Design Essentials by Canva Design School.',
+  },
+  {
     id: 'teachnook-uiux',
-    title: 'UI/UX Design Certification',
-    issuer: 'Teachnook Educational Consultant',
-    image: '/assets/certificates/teachnook-uiux.svg',
-    year: '2023',
+    title: 'UI/UX Designing Course Completion',
+    issuer: 'Teachnook × Wissenaire IIT Bhubaneswar',
+    image: '/assets/aistudio/Screenshot_2026-12-14-17-12-55-84_e5d3893ac03954c6bb675ef2555b879b_34afccc9.jpg',
+    year: 'Mar 2023',
     credentialId: 'TNINTC22-2961',
-    description: 'Specialization in User Research, Figma Component Systems & Digital Product Interfaces.',
+    description:
+      'Verified UI/UX Designing training completed with Teachnook in association with Wissenaire IIT Bhubaneswar (Jan–Feb 2023).',
+  },
+  {
+    id: 'red-white-ai-ux-workshop',
+    title: 'Workshop: Redefining UX Workflows with AI',
+    issuer: 'Red & White Skill Education',
+    image: '/assets/aistudio/Screenshot_2026-12-14-17-11-36-15_e5d3893ac03954c6bb675ef2555b879b_e5206f55.jpg',
+    year: 'Nov 2025',
+    description:
+      'Certificate of Participation for human-centered design and AI-driven UX workflow innovation, mentored by Mohit Savaliya & Ankit Dubey.',
   },
   {
     id: 'ced-gujarat',

@@ -112,9 +112,6 @@ export default function Footer({ setCursorState, onOpenContact }: FooterProps) {
                 <Link to="/work" className="hover:text-white transition-colors">Portfolio</Link>
               </li>
               <li>
-                <Link to="/testimonials" className="hover:text-white transition-colors">Testimonials</Link>
-              </li>
-              <li>
                 <Link to="/contact" className="hover:text-white transition-colors">Contact Us</Link>
               </li>
             </ul>

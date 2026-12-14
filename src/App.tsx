@@ -19,7 +19,6 @@ import ProcessPage from './pages/ProcessPage';
 import FounderPage from './pages/FounderPage';
 import ContactPage from './pages/ContactPage';
 import CategoriesPage from './pages/CategoriesPage';
-import TestimonialsPage from './pages/TestimonialsPage';
 import GetAQuotePage from './pages/GetAQuotePage';
 
 import { defaultUserSettings } from './data/portfolioData';
@@ -195,15 +194,6 @@ export default function App() {
               path="/portfolio"
               element={
                 <WorkPage
-                  setCursorState={setCursorState}
-                  onOpenContact={() => setContactDrawerOpen(true)}
-                />
-              }
-            />
-            <Route
-              path="/testimonials"
-              element={
-                <TestimonialsPage
                   setCursorState={setCursorState}
                   onOpenContact={() => setContactDrawerOpen(true)}
                 />
