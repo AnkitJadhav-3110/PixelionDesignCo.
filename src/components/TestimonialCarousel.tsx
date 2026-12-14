@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Star, Pause, Play } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { Testimonial, verifiedTestimonials } from '../data/testimonials';
 
 interface TestimonialCarouselProps {
@@ -98,8 +98,6 @@ export default function TestimonialCarousel({
   subtitle = 'Real feedback from founders and organizations who collaborated with Pixelion Design Co.',
   hideIfEmpty = false,
 }: TestimonialCarouselProps) {
-  const [isPaused, setIsPaused] = useState(false);
-
   const total = testimonials?.length || 0;
 
   // Split into two balanced, staggered rows matching the dual-row reference layout
@@ -155,48 +153,23 @@ export default function TestimonialCarousel({
 
       {/* Section Header */}
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 relative z-10 mb-10 sm:mb-14">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="text-center sm:text-left">
-            {eyebrow && (
-              <span className="font-mono text-[11px] font-bold text-[#E31E24] tracking-[0.2em] uppercase block mb-2">
-                {eyebrow}
-              </span>
-            )}
-            <h2
-              className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#FDFEFE] tracking-tight"
-              style={{ color: '#FDFEFE' }}
-            >
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="font-sans-body text-xs sm:text-sm text-white/70 mt-2.5 max-w-xl mx-auto sm:mx-0 leading-relaxed">
-                {subtitle}
-              </p>
-            )}
-          </div>
-
-          {/* Accessible Motion Toggle */}
-          <div className="flex justify-center sm:justify-end">
-            <button
-              type="button"
-              onClick={() => setIsPaused((prev) => !prev)}
-              aria-pressed={isPaused}
-              aria-label={isPaused ? 'Resume testimonial scroll' : 'Pause testimonial scroll'}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-sans-body font-semibold text-white/85 hover:text-white transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#E31E24]"
-            >
-              {isPaused ? (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Resume</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="w-3.5 h-3.5" />
-                  <span>Pause</span>
-                </>
-              )}
-            </button>
-          </div>
+        <div className="text-center sm:text-left">
+          {eyebrow && (
+            <span className="font-mono text-[11px] font-bold text-[#E31E24] tracking-[0.2em] uppercase block mb-2">
+              {eyebrow}
+            </span>
+          )}
+          <h2
+            className="font-display font-black text-3xl sm:text-4xl lg:text-5xl text-[#FDFEFE] tracking-tight"
+            style={{ color: '#FDFEFE' }}
+          >
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="font-sans-body text-xs sm:text-sm text-white/70 mt-2.5 max-w-xl mx-auto sm:mx-0 leading-relaxed">
+              {subtitle}
+            </p>
+          )}
         </div>
       </div>
 
@@ -213,16 +186,8 @@ export default function TestimonialCarousel({
         />
 
         {/* Row 1 — Glides Left */}
-        <div
-          className={`testimonial-row-group py-1.5 ${
-            isPaused ? 'overflow-x-auto no-scrollbar' : 'overflow-hidden'
-          }`}
-        >
-          <div
-            className={`flex w-max testimonial-marquee-left ${
-              isPaused ? 'testimonial-marquee-paused' : ''
-            }`}
-          >
+        <div className="testimonial-row-group py-1.5 overflow-hidden">
+          <div className="flex w-max testimonial-marquee-left">
             <div className="flex items-stretch gap-4 sm:gap-5 pr-4 sm:pr-5 shrink-0">
               {topRow.map((item, idx) => (
                 <div key={`row1-a-${item.id}-${idx}`} className="flex shrink-0">
@@ -241,16 +206,8 @@ export default function TestimonialCarousel({
         </div>
 
         {/* Row 2 — Horizontally Staggered Brick Offset, Glides Right */}
-        <div
-          className={`testimonial-row-group py-1.5 ${
-            isPaused ? 'overflow-x-auto no-scrollbar' : 'overflow-hidden'
-          }`}
-        >
-          <div
-            className={`flex w-max -ml-20 sm:-ml-28 lg:-ml-36 testimonial-marquee-right ${
-              isPaused ? 'testimonial-marquee-paused' : ''
-            }`}
-          >
+        <div className="testimonial-row-group py-1.5 overflow-hidden">
+          <div className="flex w-max -ml-20 sm:-ml-28 lg:-ml-36 testimonial-marquee-right">
             <div className="flex items-stretch gap-4 sm:gap-5 pr-4 sm:pr-5 shrink-0">
               {bottomRow.map((item, idx) => (
                 <div key={`row2-a-${item.id}-${idx}`} className="flex shrink-0">
